@@ -35,7 +35,8 @@ export default {
       'home-hero-before': () => h(ClientOnly, null, {
         // 土星背景替换原 CSS 天体（原天体保留在 SpaceBackground 中，默认 display:none）
         // NeuralStars：透明底 Three.js 星光特效叠在星云之上
-        default: () => [h(SpaceBackground), h(Singularity), h(NeuralStars), h(SaturnPlanet), h(MeteorRain), h(Astronaut)]
+        // SpaceBackground-星云背景 Singularity-奇点 NeuralStars-星光 SaturnPlanet-土星 MeteorRain-流星雨 Astronaut-宇航员
+        default: () => [h(SpaceBackground), h(SaturnPlanet), h(MeteorRain), h(Astronaut)]
       }),
       /*
       // 文档页左侧导航栏
