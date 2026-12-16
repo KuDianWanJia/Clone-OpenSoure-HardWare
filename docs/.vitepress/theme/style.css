@@ -274,6 +274,19 @@
   z-index: 1;
 }
 
+/* 首页 features 区块也要高于 SpaceBackground（否则黑暗主题下被全屏星幕盖住） */
+.VPFeatures {
+  position: relative;
+  z-index: 1;
+}
+
+/* ProductShowcase / HomeSectionTitle 同理 */
+.product-showcase,
+.home-section-title {
+  position: relative;
+  z-index: 1;
+}
+
 .space-layer {
   display: none;
 }
