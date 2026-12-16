@@ -12,6 +12,7 @@ import Singularity from './Singularity.vue'
 import Fireworks from './Fireworks.vue'
 import NotFoundDino from './NotFoundDino.vue'
 import NotFoundSnake from './NotFoundSnake.vue'
+import ProductShowcase from './ProductShowcase.vue'
 import GameList from './GameList.vue'
 import DinoGame from './games/DinoGame.vue'
 import SnakeGame from './games/SnakeGame.vue'
@@ -56,6 +57,10 @@ export default {
         default: () => [h(Astronaut)]
       }),
       */
+      // 首页 features 之后：商品卡片滚动展示
+      'home-features-after': () => h(ClientOnly, null, {
+        default: () => h(ProductShowcase)
+      }),
       // 点击烟花：全页面固定层，pointer-events:none 不干扰交互
       'layout-bottom': () => h(ClientOnly, null, {
         default: () => h(Fireworks)
