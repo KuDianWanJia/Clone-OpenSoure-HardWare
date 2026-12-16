@@ -13,6 +13,7 @@ import Fireworks from './Fireworks.vue'
 import NotFoundDino from './NotFoundDino.vue'
 import NotFoundSnake from './NotFoundSnake.vue'
 import ProductShowcase from './ProductShowcase.vue'
+import HomeSectionTitle from './HomeSectionTitle.vue'
 import GameList from './GameList.vue'
 import DinoGame from './games/DinoGame.vue'
 import SnakeGame from './games/SnakeGame.vue'
@@ -57,6 +58,10 @@ export default {
         default: () => [h(Astronaut)]
       }),
       */
+      // 首页 features 之前：开源项目合集标题（文案在 HomeSectionTitle.vue 里改）
+      'home-features-before': () => h(ClientOnly, null, {
+        default: () => h(HomeSectionTitle)
+      }),
       // 首页 features 之后：商品卡片滚动展示
       'home-features-after': () => h(ClientOnly, null, {
         default: () => h(ProductShowcase)
