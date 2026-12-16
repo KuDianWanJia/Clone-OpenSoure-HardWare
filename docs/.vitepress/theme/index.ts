@@ -40,6 +40,10 @@ export default {
         // SpaceBackground-星云背景 Singularity-奇点 NeuralStars-星光 SaturnPlanet-土星 MeteorRain-流星雨 Astronaut-宇航员
         default: () => [h(SpaceBackground), h(SaturnPlanet), h(MeteorRain), h(Astronaut)]
       }),
+      // 首页 features 之前：开源项目合集标题（SSR 直出，不要 ClientOnly——纯静态无 window 依赖）
+      'home-features-before': () => h(HomeSectionTitle),
+      // 首页 features 之后：商品卡片滚动展示（SSR 直出，mounted 才初始化 drag/resize）
+      'home-features-after': () => h(ProductShowcase),
       /*
       // 文档页左侧导航栏
       'sidebar-nav-before': () => h(ClientOnly, null, {
@@ -58,14 +62,6 @@ export default {
         default: () => [h(Astronaut)]
       }),
       */
-      // 首页 features 之前：开源项目合集标题（文案在 HomeSectionTitle.vue 里改）
-      'home-features-before': () => h(ClientOnly, null, {
-        default: () => h(HomeSectionTitle)
-      }),
-      // 首页 features 之后：商品卡片滚动展示
-      'home-features-after': () => h(ClientOnly, null, {
-        default: () => h(ProductShowcase)
-      }),
       // 点击烟花：全页面固定层，pointer-events:none 不干扰交互
       'layout-bottom': () => h(ClientOnly, null, {
         default: () => h(Fireworks)
