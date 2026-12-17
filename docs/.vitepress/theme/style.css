@@ -170,28 +170,41 @@
   }
 }
 
-/* Features 卡片：每张卡片独立主题色 --fc（渐变背景 + 悬停描边/光晕 + 右上角标签 同色联动），
-   右上角标签文本用 --badge 单独编辑，缺省为"原创" */
-.VPHomeFeatures .item:nth-child(1) .VPFeature { --fc: #16a34a; --badge: '原创'; } /* 绿（贪吃蛇同款） */
-.VPHomeFeatures .item:nth-child(2) .VPFeature { --fc: #bd34fe; --badge: '原创'; } /* 紫（Hero 渐变同款） */
-.VPHomeFeatures .item:nth-child(3) .VPFeature { --fc: #0ea5e9; --badge: '原创'; } /* 天蓝 */
-.VPHomeFeatures .item:nth-child(4) .VPFeature { --fc: #f59e0b; --badge: '原创'; } /* 琥珀 */
-.VPHomeFeatures .item:nth-child(5) .VPFeature { --fc: #fb7299; --badge: '视频'; } /* 粉（Bilibili 品牌色） */
-.VPHomeFeatures .item:nth-child(6) .VPFeature { --fc: #ff4400; --badge: '商店'; } /* 橙（淘宝品牌色） */
+/* Features 卡片：
+  每张卡片独立主题色 --fc(渐变背景 + 悬停描边/光晕 + 右上角标签 同色联动),
+  右上角标签文本用 --badge 单独编辑，缺省为"原创",
+  背景图用 --bg 设置(必须用 CSS url() 格式，如 url('/icons/xxx.png')).
+
+  三层完全分离，互不干扰：
+  - 卡片元素本身：渐变背景(不被任何 transform 影响)
+  - ::before：背景图层(单独 transform, 只对有 --bg 的卡片加偏移)
+  - ::after：右上角标签
+*/
+.VPHomeFeatures .item:nth-child(1) .VPFeature { --fc: #063116; --badge: '原创'; --bg: url('/icons/logo2.png'); }
+.VPHomeFeatures .item:nth-child(2) .VPFeature { --fc: #bd34fe; --badge: '原创'; --bg: url('/icons/logo2.png'); }
+.VPHomeFeatures .item:nth-child(3) .VPFeature { --fc: #0ea5e9; --badge: '原创'; --bg: url('/icons/logo2.png'); }
+.VPHomeFeatures .item:nth-child(4) .VPFeature { --fc: #f59e0b; --badge: '原创'; --bg: url('/icons/logo2.png'); }
+.VPHomeFeatures .item:nth-child(5) .VPFeature { --fc: #fb7299; --badge: '视频'; --bg: url('/icons/logo2.png'); }
+.VPHomeFeatures .item:nth-child(6) .VPFeature { --fc: #ff4400; --badge: '商店'; --bg: url('/icons/logo2.png'); }
 
 .VPHomeFeatures .VPFeature {
   --fc: #16a34a;
+  --bg: none;
   position: relative;
   overflow: hidden;
-  transition: border-color .25s, background-color .25s,
-    transform .16s ease, box-shadow .16s ease;
+  transition: border-color .25s, background-color .25s, transform .16s ease, box-shadow .16s ease;
+  background-image: linear-gradient(135deg, color-mix(in srgb, var(--fc) 18%, transparent), transparent);/* 渐变背景 */
 }
 
+/* 背景图层(默认空,--bg 为 none 时不显示), 独立于渐变层 */
 .VPHomeFeatures .VPFeature::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--fc) 18%, transparent), transparent);
+  background-image: var(--bg);
+  background-size: 200px 200px;
+  background-position: 200px 150px;
+  background-repeat: no-repeat;
   pointer-events: none;
 }
 
@@ -219,6 +232,27 @@
   border-color: var(--fc);
   transform: translateY(-4px);
   box-shadow: 0 18px 40px -12px color-mix(in srgb, var(--fc) 45%, transparent);
+}
+
+/* 卡片等高：默认 flex-wrap 时高度各自独立, 改 grid 且高设置为 1fr 让所有卡片统一为最高卡片的高度 */
+.VPHomeFeatures .items.items {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-auto-rows: 1fr;
+}
+/* 覆盖默认按百分比设置的 item 宽度, 网格内占满整格 */
+.VPHomeFeatures .item.item {
+  width: 100%;
+}
+@media (min-width: 40rem) {
+  .VPHomeFeatures .items.items {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 48rem) {
+  .VPHomeFeatures .items.items {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
