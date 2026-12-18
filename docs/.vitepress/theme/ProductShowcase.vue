@@ -14,7 +14,7 @@
           @click="activeIndex = i"
         >
           <div class="ps-card__img">
-            <img :src="item.image" :alt="item.title" decoding="async" />
+            <img :src="item.image" :alt="item.title" loading="lazy" decoding="async" />
           </div>
           <div class="ps-card__body">
             <h3 class="ps-card__title">{{ item.title }}</h3>
