@@ -1,5 +1,5 @@
 // https://vitepress.dev/guide/custom-theme
-import { h } from 'vue'
+import { h, defineAsyncComponent } from 'vue'
 import { ClientOnly } from 'vitepress'
 import type { Theme } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
@@ -15,6 +15,14 @@ import NotFoundSnake from './NotFoundSnake.vue'
 import ProductShowcase from './ProductShowcase.vue'
 import HomeSectionTitle from './HomeSectionTitle.vue'
 import './style.css'
+
+// 纯客户端装饰性特效(插槽里由 ClientOnly 包裹不参与 SSR),改为异步组件按需加载：
+// 不挤进首屏主包, 主页先完成 hydration、导航点击立即可响应, 特效随后再加载渲染.
+const Fireworks = defineAsyncComponent(() => import('./Fireworks.vue'))
+const Astronaut = defineAsyncComponent(() => import('./Astronaut.vue'))
+const MeteorRain = defineAsyncComponent(() => import('./MeteorRain.vue'))
+const SaturnPlanet = defineAsyncComponent(() => import('./SaturnPlanet.vue'))
+const SpaceBackground = defineAsyncComponent(() => import('./SpaceBackground.vue'))
 
 export default {
   extends: DefaultTheme,
@@ -66,11 +74,13 @@ export default {
   enhanceApp({ app, router, siteData }) {
     // ...
     // 注册组件（其实 Layout 里直接用也行，但注册更规范）
+    /* 异步组件按需加载, 不注册到全局组件库
     app.component('SpaceBackground', SpaceBackground)
     app.component('NeuralStars', NeuralStars)
     app.component('MeteorRain', MeteorRain)
     app.component('Astronaut', Astronaut)
     app.component('Singularity', Singularity)
     app.component('Fireworks', Fireworks)
+    */
   }
 } satisfies Theme
