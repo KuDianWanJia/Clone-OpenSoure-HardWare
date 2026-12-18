@@ -4,11 +4,7 @@
     <p class="ps-subtitle">左右箭头 · 触摸滑动切换卡片</p>
 
     <div ref="trackWrap" class="ps-track-wrap">
-      <ul
-        ref="track"
-        class="ps-track"
-        :style="{ ...trackStyle, height: cardH ? cardH + 'px' : undefined }"
-      >
+      <ul class="ps-track" :style="trackStyle">
         <li
           v-for="(item, i) in items"
           :key="i"
@@ -65,7 +61,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { withBase } from 'vitepress'
 
 /* ========== 商品数据：改这里换图片和描述 ==========
@@ -129,75 +125,21 @@ const containerVars = computed(() => ({
 
 /* ========== 状态 ========== */
 const activeIndex = ref(Math.floor((items.length - 1) / 2))
-const track = ref(null)
 const trackWrap = ref(null)
 const dragX = ref(0)
-const wrapW = ref(0)
-const wrapH = ref(0)     // track-wrap clientHeight
-const paddingTop = ref(0)
-const paddingBottom = ref(0)
-const cardH = ref(0)
-const metrics = ref({ w: 0, gap: 0 })
 let startX = 0
 let startDrag = 0
 let dragging = false
-let resizeObs = null
-let rafBatched = false
 
-/* ========== 测量 ========== */
-function readMetrics() {
-  const cards = track.value?.querySelectorAll('.ps-card')
-  if (!cards?.length) return { w: CARD_W, gap: CARD_GAP }
-  const first = cards[0]
-  const cs = getComputedStyle(first)
-  const w = parseFloat(cs.width) || first.offsetWidth || CARD_W
-  const mr = parseFloat(cs.marginRight) || CARD_GAP
-  return { w, gap: mr }
-}
-function readCardH() {
-  return track.value?.querySelector('.ps-card')?.offsetHeight || 0
-}
-
-function scheduleMeasure() {
-  const wrap = trackWrap.value
-  const tr = track.value
-  if (!wrap || !tr) return
-  // 同步读 DOM + 同步写 ref，让 trackStyle 立即响应
-  const cs = getComputedStyle(wrap)
-  const wW = wrap.clientWidth || 0
-  const wH = wrap.clientHeight || 0
-  const pt = parseFloat(cs.paddingTop) || 0
-  const pb = parseFloat(cs.paddingBottom) || 0
-  if (wW && wW !== wrapW.value) wrapW.value = wW
-  if (wH && wH !== wrapH.value) wrapH.value = wH
-  if (pt !== paddingTop.value) paddingTop.value = pt
-  if (pb !== paddingBottom.value) paddingBottom.value = pb
-
-  const cards = tr.querySelectorAll('.ps-card')
-  if (cards.length) {
-    const first = cards[0]
-    const ccs = getComputedStyle(first)
-    const w = parseFloat(ccs.width) || first.offsetWidth || CARD_W
-    const mr = parseFloat(ccs.marginRight) || CARD_GAP
-    const h = first.offsetHeight || 0
-    if (w !== metrics.value.w || mr !== metrics.value.gap) metrics.value = { w, gap: mr }
-    if (h && h !== cardH.value) cardH.value = h
-  }
-}
-
-/* ========== 轨道 transform ========== */
-const trackStyle = computed(() => {
-  const wW = wrapW.value || 800
-  const { w, gap } = metrics.value.w ? metrics.value : { w: CARD_W, gap: CARD_GAP }
-  const h = cardH.value || 320
-  const stride = w + gap
-  // 水平：activeIndex 卡片中心对齐 wrap 中心
-  const x = -activeIndex.value * stride + (wW / 2 - w / 2) + dragX.value
-  // 垂直：卡片在 track-wrap 的 content 区域内（去掉 padding）居中
-  const contentH = Math.max(1, (wrapH.value || h + 80) - paddingTop.value - paddingBottom.value)
-  const y = contentH / 2 - h / 2
-  return { transform: `translate3d(${x}px, ${y}px, 0)` }
-})
+/* ========== 轨道 transform ==========
+ * 水平居中改由 CSS calc 计算（轨道 left:50% 相对 wrap，再按 activeIndex 回移），
+ * 只依赖 CSS 变量里的卡片宽高与间距，不依赖 JS 测量的容器宽度：
+ * 首屏 SSR / 刷新当帧即为居中，无需等挂载测量后跳回，消除"先偏左下再居中"的闪烁。
+ */
+const trackStyle = computed(() => ({
+  '--ps-active': activeIndex.value,
+  '--ps-drag': dragX.value + 'px',
+}))
 
 function cardStyle(i) {
   const dist = i - activeIndex.value
@@ -227,45 +169,30 @@ function onTouchMove(e) {
   if (!dragging) return
   dragX.value = startDrag + (e.touches[0].clientX - startX)
 }
+function readStride() {
+  const card = trackWrap.value?.querySelector('.ps-card')
+  const cs = card ? getComputedStyle(card) : null
+  const w = (cs && parseFloat(cs.width)) || CARD_W
+  const gap = (cs && parseFloat(cs.marginRight)) || CARD_GAP
+  return w + gap
+}
 function onTouchEnd() {
   dragging = false
-  const { w, gap } = metrics.value.w ? metrics.value : { w: CARD_W, gap: CARD_GAP }
-  const threshold = (w + gap) * 0.4
+  const threshold = readStride() * 0.4
   if (dragX.value > threshold) step(-1)
   else if (dragX.value < -threshold) step(1)
   dragX.value = 0
 }
 
-onMounted(async () => {
-  // 等 DOM 首次布局完成后再测量（nextTick 可能早，用 raf 双保险）
-  await nextTick()
-  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
-  scheduleMeasure()
-
+onMounted(() => {
   trackWrap.value?.addEventListener('touchstart', onTouchStart, { passive: true })
   trackWrap.value?.addEventListener('touchmove', onTouchMove, { passive: true })
   trackWrap.value?.addEventListener('touchend', onTouchEnd)
-
-  // ResizeObserver 监听容器和卡片尺寸变化（CSS breakpoint 切换时卡片宽高会变）
-  if (trackWrap.value) {
-    resizeObs = new ResizeObserver(() => scheduleMeasure())
-    resizeObs.observe(trackWrap.value)
-  }
-  if (track.value) {
-    track.value.querySelectorAll('.ps-card').forEach((c) => resizeObs?.observe(c))
-  }
-
-  window.addEventListener('resize', scheduleMeasure)
-  window.addEventListener('orientationchange', scheduleMeasure)
 })
 onBeforeUnmount(() => {
   trackWrap.value?.removeEventListener('touchstart', onTouchStart)
   trackWrap.value?.removeEventListener('touchmove', onTouchMove)
   trackWrap.value?.removeEventListener('touchend', onTouchEnd)
-  resizeObs?.disconnect()
-  resizeObs = null
-  window.removeEventListener('resize', scheduleMeasure)
-  window.removeEventListener('orientationchange', scheduleMeasure)
 })
 </script>
 
@@ -320,7 +247,19 @@ onBeforeUnmount(() => {
   display: flex;
   gap: 0;
   will-change: transform;
-  /* transform-origin: top left，translate3d 按左上角为锚点 */
+  /* 以 wrap 中点为基准：left:50% 让轨道起点落在容器中线，
+     translateX 再回退 activeIndex 卡片中心到中线的距离，首屏即居中 */
+  position: relative;
+  left: 50%;
+  transform: translate3d(
+    calc(
+      var(--ps-drag, 0px)
+      - var(--ps-active, 0) * (var(--ps-card-w) + var(--ps-card-gap))
+      - var(--ps-card-w) / 2
+    ),
+    0,
+    0
+  );
   transition: transform 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
