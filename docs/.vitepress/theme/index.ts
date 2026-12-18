@@ -14,15 +14,6 @@ import NotFoundDino from './NotFoundDino.vue'
 import NotFoundSnake from './NotFoundSnake.vue'
 import ProductShowcase from './ProductShowcase.vue'
 import HomeSectionTitle from './HomeSectionTitle.vue'
-import GameList from './GameList.vue'
-import DinoGame from './games/DinoGame.vue'
-import SnakeGame from './games/SnakeGame.vue'
-import TetrisGame from './games/TetrisGame.vue'
-import RunnerGame from './games/RunnerGame.vue'
-import RabbitGame from './games/RabbitGame.vue'
-import CubeGame from './games/CubeGame.vue'
-import TokyoScene from './TokyoScene.vue'
-import HaruScene from './HaruScene.vue'
 import './style.css'
 
 export default {
@@ -79,15 +70,6 @@ export default {
     app.component('NeuralStars', NeuralStars)
     app.component('MeteorRain', MeteorRain)
     app.component('Astronaut', Astronaut)
-    app.component('GameList', GameList)
-    app.component('DinoGame', DinoGame)
-    app.component('SnakeGame', SnakeGame)
-    app.component('TetrisGame', TetrisGame)
-    app.component('RunnerGame', RunnerGame)
-    app.component('RabbitGame', RabbitGame)
-    app.component('CubeGame', CubeGame)
-    app.component('TokyoScene', TokyoScene)
-    app.component('HaruScene', HaruScene)
     app.component('Singularity', Singularity)
     app.component('Fireworks', Fireworks)
   }
