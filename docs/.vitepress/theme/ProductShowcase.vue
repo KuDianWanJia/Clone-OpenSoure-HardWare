@@ -71,19 +71,19 @@ const rawItems = [
   {
     title: 'Clone-RVG2-Board 开发板',
     description: '开源 RV1106 开发板, 全套软硬件资料, 二次开发无障碍.',
-    image: '/icons/logo1.png',
+    image: '/product/Clone-RVG2-Board.png',
     link: '/docs/Clone-RVG2-Board/main.md',
   },
   {
     title: 'Clone-RVG2-Board 开发板',
     description: '开源 RV1106 开发板, 全套软硬件资料, 二次开发无障碍.',
-    image: '/icons/logo1.png',
+    image: '/product/Clone-RVG2-Board1.png',
     link: '/docs/Clone-RVG2-Board/main.md',
   },
   {
     title: 'Clone-RVG2-Board 开发板',
     description: '开源 RV1106 开发板, 全套软硬件资料, 二次开发无障碍.',
-    image: '/icons/logo1.png',
+    image: '/product/Clone-RVG2-Board2.png',
     link: '/docs/Clone-RVG2-Board/main.md',
   },
 ]

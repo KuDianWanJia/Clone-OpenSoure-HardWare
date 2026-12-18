@@ -25,7 +25,7 @@ export default defineConfig({
     // Open Graph(网页分享到社交平台时能显示成统一的"卡片样式"\国内基本用这个)
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:site_name', content: '刻龙开源智能硬件' }],
-    ['meta', { property: 'og:image', content: `${HOST}${BASE}icons/logo2.png` }],
+    ['meta', { property: 'og:image', content: `${HOST}${BASE}icons/favicon.ico` }],
     ['meta', { property: 'og:locale', content: 'zh_CN' }],
     // Bing 添加并验证网站
     ['meta', { name: 'msvalidate.01', content: '965FD9EC6D1446385E5C95766701EFCC' }],
@@ -36,7 +36,7 @@ export default defineConfig({
       name: '刻龙开源智能硬件',
       alternateName: ['刻龙开源智能硬件', 'KuDianWanJia', '酷电玩家'],
       url: `${HOST}${BASE}`,
-      logo: `${HOST}${BASE}icons/logo2.png`,
+      logo: `${HOST}${BASE}icons/favicon.ico`,
       description: '音视频 AI 智能硬件开源社区',
       sameAs: [
         'https://github.com/KuDianWanJia',
@@ -64,7 +64,7 @@ export default defineConfig({
   appearance: 'dark',
   themeConfig: {
     // https://vitepress.dev/reference/default-theme-config
-    logo: "/icons/logo2.png",
+    logo: "/icons/favicon.ico",
     nav: [
       { text: '首页 📒', link: '/' },
       { text: '官方店铺 🛒',
